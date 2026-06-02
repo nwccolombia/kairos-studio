@@ -1,0 +1,699 @@
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KAIRO | Agencia de Contenido & Estrategia Digital</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        // Tono guinda premium extraído de la marca
+                        brandRed: '#8A0000',
+                        brandRedHover: '#6B0000',
+                        neutralDark: '#111111',
+                        neutralLight: '#FAFAFB'
+                    },
+                    fontFamily: {
+                        sans: ['Plus Jakarta Sans', 'sans-serif'],
+                        handwritten: ['Caveat', 'cursive']
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- Google Fonts: Plus Jakarta Sans & Caveat para notas manuscritas -->
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@200;300;400;500;600;700&family=Caveat:wght=400;700&display=swap" rel="stylesheet">
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        body {
+            background-color: #fafafb;
+            color: #111111;
+        }
+        /* Elegante barra de scroll */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f4f4f5;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #d4d4d8;
+            border-radius: 3px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #8A0000;
+        }
+        /* Efecto de subrayado de links */
+        .nav-link {
+            position: relative;
+        }
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            width: 100%;
+            transform: scaleX(0);
+            height: 1.5px;
+            bottom: -6px;
+            left: 0;
+            background-color: #8A0000;
+            transform-origin: bottom right;
+            transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .nav-link:hover::after {
+            transform: scaleX(1);
+            transform-origin: bottom left;
+        }
+        /* Modales del Blog */
+        .blog-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(255, 255, 255, 0.99);
+            z-index: 100;
+            overflow-y: auto;
+            opacity: 0;
+            transition: opacity 0.4s ease;
+        }
+        .blog-modal.active {
+            display: block;
+            opacity: 1;
+        }
+        /* Animación de trazo para el boceto */
+        .sketch-path {
+            stroke-dasharray: 1000;
+            stroke-dashoffset: 1000;
+            animation: drawSketch 4s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+        }
+        @keyframes drawSketch {
+            to {
+                stroke-dashoffset: 0;
+            }
+        }
+    </style>
+</head>
+<body class="antialiased text-gray-900 bg-[#fbfbfb]">
+
+    <!-- Header / Navegación Superior -->
+    <header class="fixed w-full z-50 bg-[#fbfbfb]/80 backdrop-blur-md border-b border-gray-100/80 transition-all duration-300">
+        <div class="max-w-7xl mx-auto px-6 py-4 flex justify-between items-center">
+            
+            <!-- Logo con placa de fondo blanco de alta costura -->
+            <a href="#" class="flex items-center transition-transform hover:scale-102 duration-300">
+                <div class="bg-white py-1.5 px-4 flex items-center justify-center h-12 shadow-sm border border-gray-200/50 rounded">
+                    <!-- Clases 'kairo-logo' para ser identificada por el script de auto-recuperación -->
+                    <img src="image_4a7fc2.jpg" alt="KAIRO" class="kairo-logo h-9 w-auto object-contain">
+                </div>
+            </a>
+            
+            <!-- Menú de Navegación Escritorio -->
+            <nav class="hidden md:flex items-center space-x-10 text-[10px] font-semibold uppercase tracking-[0.25em] text-gray-500">
+                <a href="#nosotros" class="nav-link text-gray-950 hover:text-brandRed transition">Nosotros</a>
+                <a href="#planes" class="nav-link text-gray-950 hover:text-brandRed transition">Planes</a>
+                <a href="#servicios" class="nav-link text-gray-950 hover:text-brandRed transition">Servicios</a>
+                <a href="#panes" class="nav-link text-gray-950 hover:text-brandRed transition">Packs</a>
+                <a href="#blog" class="nav-link text-gray-950 hover:text-brandRed transition">Blog</a>
+                <a href="#contacto" class="px-6 py-2.5 border border-brandRed text-brandRed font-bold rounded-none hover:bg-brandRed hover:text-white transition-all duration-300">Contacto</a>
+            </nav>
+
+            <!-- Botón de Menú Móvil -->
+            <button id="mobile-menu-btn" class="md:hidden p-2 text-gray-900 focus:outline-none" aria-label="Toggle Menu">
+                <i class="fa-solid fa-bars text-lg"></i>
+            </button>
+        </div>
+
+        <!-- Menú Móvil Desplegable -->
+        <div id="mobile-menu" class="hidden md:hidden bg-[#fbfbfb] border-b border-gray-100 px-6 py-6 space-y-4 text-xs font-semibold uppercase tracking-[0.2em] text-gray-600">
+            <a href="#nosotros" class="block py-2 text-gray-900 hover:text-brandRed">Nosotros</a>
+            <a href="#planes" class="block py-2 text-gray-900 hover:text-brandRed">Planes</a>
+            <a href="#servicios" class="block py-2 text-gray-900 hover:text-brandRed">Servicios</a>
+            <a href="#panes" class="block py-2 text-gray-900 hover:text-brandRed">Packs</a>
+            <a href="#blog" class="block py-2 text-gray-900 hover:text-brandRed">Blog</a>
+            <a href="#contacto" class="block text-center py-3 border border-brandRed text-brandRed hover:bg-brandRed hover:text-white transition">Contacto</a>
+        </div>
+    </header>
+
+    <!-- Hero Section -->
+    <section class="min-h-screen flex items-center justify-center pt-28 pb-16 px-6 bg-gradient-to-b from-[#fbfbfb] via-[#fbfbfb] to-[#f6f6f8]">
+        <div class="max-w-5xl mx-auto text-center">
+            
+            <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full border border-brandRed/20 bg-brandRed/5 backdrop-blur-sm mb-8 animate-fade-in shadow-sm">
+                <span class="w-1.5 h-1.5 bg-brandRed rounded-full animate-ping"></span>
+                <p class="text-[9px] font-bold text-brandRed tracking-[0.4em] uppercase">MÉTRICAS · DISEÑO · PUBLICIDAD CON PROPÓSITO</p>
+            </div>
+            
+            <!-- Título directo enfocado en el valor real de la marca del cliente -->
+            <h1 class="text-4xl sm:text-5xl md:text-7xl font-light tracking-tight text-gray-950 mb-8 leading-[1.12]">
+                Capturamos la verdadera <span class="italic font-serif text-brandRed font-normal underline decoration-brandRed/20 decoration-wavy underline-offset-4">esencia</span> de tu empresa y la proyectamos al mundo digital.
+            </h1>
+            
+            <p class="text-gray-500 text-sm sm:text-base md:text-lg max-w-2xl mx-auto mb-12 font-light leading-relaxed">
+                No diseñamos para el promedio. Estudiamos el núcleo profundo de tu negocio para construir estrategias de marketing y pauta publicitaria que conecten de forma auténtica, medible y rentable.
+            </p>
+            
+            <div class="flex flex-col sm:flex-row justify-center items-center gap-4 sm:gap-6 max-w-md mx-auto sm:max-w-none">
+                <a href="#planes" class="w-full sm:w-auto px-8 py-4 bg-brandRed text-white text-[10px] font-semibold tracking-widest uppercase hover:bg-brandRedHover transition duration-300 shadow-lg shadow-brandRed/10">
+                    Ver Planes
+                </a>
+                <a href="#servicios" class="w-full sm:w-auto px-8 py-4 border border-gray-200 bg-white text-gray-850 text-[10px] font-semibold tracking-widest uppercase hover:border-brandRed hover:text-brandRed transition duration-300">
+                    Servicios Individuales
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Nosotros Section con Boceto Digital sobre Foto Real -->
+    <section id="nosotros" class="py-32 bg-white border-t border-b border-gray-100/70">
+        <div class="max-w-6xl mx-auto px-6">
+            <div class="grid md:grid-cols-2 gap-16 items-center">
+                
+                <!-- Lienzo Creativo: Foto + Capa de dibujo digital manuscrito -->
+                <div class="relative w-full h-[460px] overflow-hidden group shadow-xl border border-gray-100">
+                    
+                    <!-- Imagen real de proceso creativo de fondo -->
+                    <img src="https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?auto=format&fit=crop&q=80&w=1000" 
+                         alt="Proceso de diseño y estrategia" 
+                         class="absolute inset-0 w-full h-full object-cover filter grayscale brightness-[0.35] contrast-125 transition-transform duration-700 ease-out group-hover:scale-105">
+                         
+                    <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-black/30 pointer-events-none"></div>
+
+                    <!-- Dibujo Vectorial de Boceto a mano alzada (Lápiz rojo y blanco) -->
+                    <svg class="absolute inset-0 w-full h-full z-10 select-none pointer-events-none" viewBox="0 0 500 400" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <!-- Conectores orgánicos dibujados a pulso -->
+                        <path class="sketch-path" d="M 80 280 Q 150 200 230 200 T 400 130" stroke="#8A0000" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" opacity="0.9" />
+                        <path class="sketch-path" d="M 85 285 Q 152 205 232 198" stroke="#ffffff" stroke-width="1" stroke-linecap="round" opacity="0.3" />
+                        
+                        <!-- Flechas de la ruta del boceto -->
+                        <path class="sketch-path" d="M 380 120 L 400 130 L 390 148" stroke="#8A0000" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
+                        <path class="sketch-path" d="M 215 190 L 230 200 L 220 215" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round" />
+
+                        <!-- Nodo 01: ESENCIA (Círculo irregular a mano alzada) -->
+                        <g transform="translate(80, 290)">
+                            <path class="sketch-path" d="M -30 0 C -30 -25, 30 -25, 30 0 C 30 25, -25 28, -30 0" stroke="#8A0000" stroke-width="2" fill="none" opacity="0.8" />
+                            <path class="sketch-path" d="M -28 2 C -28 -22, 28 -22, 28 2 C 28 22, -22 25, -28 2" stroke="#ffffff" stroke-width="0.8" fill="none" opacity="0.4" />
+                            <text x="0" y="-35" text-anchor="middle" font-family="'Caveat', cursive" font-size="28" font-weight="bold" fill="#ffffff" letter-spacing="1">01. Esencia</text>
+                            <text x="0" y="-12" text-anchor="middle" font-family="'Caveat', cursive" font-size="16" fill="#8A0000" font-weight="bold">(ADN Único)</text>
+                        </g>
+
+                        <!-- Nodo 02: ESTRATEGIA (Caja de boceto imperfecta) -->
+                        <g transform="translate(240, 190)">
+                            <path class="sketch-path" d="M -50 -25 L 50 -20 L 45 25 L -45 20 Z" stroke="#ffffff" stroke-width="1.5" fill="none" opacity="0.7" />
+                            <path class="sketch-path" d="M -48 -23 L 52 -18" stroke="#8A0000" stroke-width="1.5" opacity="0.8" />
+                            <text x="0" y="-38" text-anchor="middle" font-family="'Caveat', cursive" font-size="28" font-weight="bold" fill="#ffffff" letter-spacing="1">02. Estrategia</text>
+                            <text x="0" y="3" text-anchor="middle" font-family="'Caveat', cursive" font-size="16" fill="#ffffff" opacity="0.8">(Ecosistema)</text>
+                        </g>
+
+                        <!-- Nodo 03: OBJETIVO (Estrella de éxito de trazo rápido) -->
+                        <g transform="translate(390, 110)">
+                            <path class="sketch-path" d="M 0 -25 L 6 -8 L 24 -8 L 10 3 L 15 20 L 0 10 L -15 20 L -10 3 L -24 -8 L -6 -8 Z" stroke="#8A0000" stroke-width="2" fill="none" opacity="0.9" />
+                            <text x="25" y="-15" text-anchor="start" font-family="'Caveat', cursive" font-size="28" font-weight="bold" fill="#ffffff">03. Objetivo</text>
+                            <text x="25" y="8" text-anchor="start" font-family="'Caveat', cursive" font-size="16" fill="#8A0000" font-weight="bold">(Ventas & Escala)</text>
+                        </g>
+
+                        <!-- Anotación del estratega en el lienzo -->
+                        <g transform="translate(40, 70)">
+                            <path class="sketch-path" d="M 0 0 L 30 15" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round" opacity="0.6" />
+                            <text x="40" y="15" font-family="'Caveat', cursive" font-size="18" fill="#ffffff" opacity="0.5" transform="rotate(-2)">Idea: Rescatar la Esencia de tu Negocio</text>
+                        </g>
+                    </svg>
+
+                    <!-- Etiqueta técnica minimalista -->
+                    <div class="absolute bottom-4 left-6 z-20 text-[8px] font-mono tracking-widest text-gray-400 uppercase">
+                        KAIRO DESIGN LAB // VISUAL SKETCH 2026
+                    </div>
+                </div>
+
+                <!-- Copys de Enfoque Estratégico -->
+                <div>
+                    <p class="text-[9px] font-bold text-brandRed tracking-[0.4em] uppercase mb-5">NUESTRO ENFOQUE</p>
+                    <h2 class="text-3xl md:text-4xl font-light tracking-tight text-gray-950 mb-6 leading-snug">
+                        Entendemos de dónde viene tu marca para proyectar hacia dónde va.
+                    </h2>
+                    <div class="w-12 h-[1.5px] bg-brandRed mb-6"></div>
+                    <p class="text-gray-600 font-light leading-relaxed text-sm md:text-base">
+                        En KAIRO no creemos en las plantillas saturadas ni en las fórmulas masivas. El éxito digital duradero nace de descubrir la <strong class="text-gray-950 font-semibold">esencia única de tu empresa</strong>. Traducimos ese valor intrínseco en una identidad visual impecable combinada con pautas publicitarias hiper-optimizadas que aseguran resultados reales en Colombia.
+                    </p>
+                    <div class="mt-8 flex gap-8">
+                        <div>
+                            <span class="block text-2xl font-light text-brandRed">94%</span>
+                            <span class="text-[9px] text-gray-400 tracking-wider uppercase">Retención de Clientes</span>
+                        </div>
+                        <div>
+                            <span class="block text-2xl font-light text-brandRed">+15M</span>
+                            <span class="text-[9px] text-gray-400 tracking-wider uppercase">Inversión Optimizada</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Planes Mensuales Section -->
+    <section id="planes" class="py-32 bg-[#fafafb]">
+        <div class="max-w-6xl mx-auto px-6">
+            <div class="text-center mb-20">
+                <p class="text-[9px] font-bold text-gray-400 tracking-[0.4em] uppercase mb-3">CONTRATACIÓN MENSUAL</p>
+                <h3 class="text-3xl sm:text-4xl font-light tracking-tight text-gray-950">Planes de Gestión Integral</h3>
+                <p class="text-xs text-gray-500 mt-2">Soluciones recurrentes diseñadas para escalar proyectando la esencia de tu negocio.</p>
+            </div>
+
+            <div class="grid md:grid-cols-3 gap-8 items-stretch">
+                <!-- Plan Básico -->
+                <div class="bg-white p-8 border border-gray-100 flex flex-col justify-between hover:shadow-xl hover:shadow-brandRed/5 transition-all duration-300">
+                    <div>
+                        <div class="flex justify-between items-start mb-4">
+                            <h4 class="text-xs font-semibold text-gray-400 uppercase tracking-widest">Plan Básico</h4>
+                            <span class="p-1 px-2 bg-gray-50 text-[8px] font-bold text-gray-500 uppercase tracking-wider">Esencial</span>
+                        </div>
+                        <p class="text-[11px] text-gray-500 italic mb-6">Presencia orgánica inicial consistente.</p>
+                        <div class="text-3xl font-light text-gray-900 mb-8">$500k <span class="text-xs text-gray-400 font-normal tracking-wide">COP / mes</span></div>
+                        
+                        <ul class="space-y-4 text-xs text-gray-600 font-light border-t border-gray-100 pt-6">
+                            <li class="flex items-center gap-2"><i class="fa-solid fa-circle-check text-[10px] text-brandRed"></i> Gestión de IG y FB</li>
+                            <li class="flex items-center gap-2"><i class="fa-solid fa-circle-check text-[10px] text-brandRed"></i> 8 publicaciones mensuales</li>
+                            <li class="flex items-center gap-2"><i class="fa-solid fa-circle-check text-[10px] text-brandRed"></i> 3 Reels estratégicos</li>
+                            <li class="flex items-center gap-2"><i class="fa-solid fa-circle-check text-[10px] text-brandRed"></i> Diseño gráfico y copy editorial</li>
+                            <li class="flex items-center gap-2"><i class="fa-solid fa-circle-check text-[10px] text-brandRed"></i> Calendario y reporte analítico</li>
+                            <li class="flex items-center gap-2 font-medium text-gray-900"><i class="fa-solid fa-circle-check text-[10px] text-brandRed"></i> 1 campaña Meta Ads activa</li>
+                        </ul>
+                    </div>
+                    <a href="https://wa.me/573174395995?text=Hola,%20deseo%20recibir%20información%20sobre%20el%20Plan%20Básico%20de%20Kairo" target="_blank" class="mt-12 w-full py-3.5 border border-gray-200 text-center text-[10px] font-bold uppercase tracking-widest text-gray-800 hover:border-brandRed hover:text-brandRed transition">
+                        Solicitar Información
+                    </a>
+                </div>
+
+                <!-- Plan Plus (Destacado) -->
+                <div class="bg-white p-8 border-2 border-brandRed flex flex-col justify-between shadow-lg relative md:-translate-y-4 transition-all duration-300">
+                    <div class="absolute -top-3.5 left-6 bg-brandRed text-white text-[8px] font-bold tracking-[0.2em] uppercase px-4 py-1.5 shadow-sm">
+                        RECOMENDADO · ALTO VALOR
+                    </div>
+                    <div>
+                        <div class="flex justify-between items-start mb-4">
+                            <h4 class="text-xs font-bold text-brandRed uppercase tracking-widest">Plan Plus</h4>
+                        </div>
+                        <p class="text-[11px] text-gray-500 italic mb-6">Alcance expandido e interacción continua.</p>
+                        <div class="text-3xl font-normal text-gray-900 mb-8">$750k <span class="text-xs text-gray-400 font-normal tracking-wide">COP / mes</span></div>
+                        
+                        <ul class="space-y-4 text-xs text-gray-600 font-light border-t border-gray-100 pt-6">
+                            <li class="flex items-center gap-2 font-medium text-gray-950"><i class="fa-solid fa-circle-check text-[10px] text-brandRed"></i> Todo lo del Plan Básico</li>
+                            <li class="flex items-center gap-2"><i class="fa-solid fa-circle-check text-[10px] text-brandRed"></i> 16 publicaciones mensuales</li>
+                            <li class="flex items-center gap-2"><i class="fa-solid fa-circle-check text-[10px] text-brandRed"></i> 4 Reels de alto impacto</li>
+                            <li class="flex items-center gap-2"><i class="fa-solid fa-circle-check text-[10px] text-brandRed"></i> Optimización de biografías</li>
+                            <li class="flex items-center gap-2"><i class="fa-solid fa-circle-check text-[10px] text-brandRed"></i> Gestión selectiva de comunidad</li>
+                            <li class="flex items-center gap-2 font-medium text-gray-950"><i class="fa-solid fa-circle-check text-[10px] text-brandRed"></i> Campaña Ads con optimización semanal</li>
+                        </ul>
+                    </div>
+                    <a href="https://wa.me/573174395995?text=Hola,%20deseo%20recibir%20información%20sobre%20el%20Plan%20Plus%20de%20Kairo" target="_blank" class="mt-12 w-full py-3.5 bg-brandRed text-center text-[10px] font-bold uppercase tracking-widest text-white hover:bg-brandRedHover transition shadow-md shadow-brandRed/10">
+                        Elegir Plan
+                    </a>
+                </div>
+
+                <!-- Plan Impulso -->
+                <div class="bg-white p-8 border border-gray-100 flex flex-col justify-between hover:shadow-xl hover:shadow-brandRed/5 transition-all duration-300">
+                    <div>
+                        <div class="flex justify-between items-start mb-4">
+                            <h4 class="text-xs font-semibold text-gray-400 uppercase tracking-widest">Impulso de Marca</h4>
+                            <span class="p-1 px-2 bg-gray-50 text-[8px] font-bold text-gray-500 uppercase tracking-wider">Líder</span>
+                        </div>
+                        <p class="text-[11px] text-gray-500 italic mb-6">Dominio multiplataforma y enfoque comercial.</p>
+                        <div class="text-3xl font-light text-gray-900 mb-8">$1.2M <span class="text-xs text-gray-400 font-normal tracking-wide">COP / mes</span></div>
+                        
+                        <ul class="space-y-4 text-xs text-gray-600 font-light border-t border-gray-100 pt-6">
+                            <li class="flex items-center gap-2"><i class="fa-solid fa-circle-check text-[10px] text-brandRed"></i> IG, FB & TikTok integrado</li>
+                            <li class="flex items-center gap-2"><i class="fa-solid fa-circle-check text-[10px] text-brandRed"></i> 16 a 20 contenidos premium</li>
+                            <li class="flex items-center gap-2"><i class="fa-solid fa-circle-check text-[10px] text-brandRed"></i> Producción y edición de videos</li>
+                            <li class="flex items-center gap-2"><i class="fa-solid fa-circle-check text-[10px] text-brandRed"></i> Dirección de branding básico</li>
+                            <li class="flex items-center gap-2"><i class="fa-solid fa-circle-check text-[10px] text-brandRed"></i> Reporte avanzado de métricas</li>
+                            <li class="flex items-center gap-2 font-medium text-gray-900"><i class="fa-solid fa-circle-check text-[10px] text-brandRed"></i> Campaña TikTok Ads integrada</li>
+                        </ul>
+                    </div>
+                    <a href="https://wa.me/573174395995?text=Hola,%20deseo%20recibir%20información%20sobre%20el%20Plan%20Impulso%20de%20Kairo" target="_blank" class="mt-12 w-full py-3.5 border border-gray-200 text-center text-[10px] font-bold uppercase tracking-widest text-gray-800 hover:border-brandRed hover:text-brandRed transition">
+                        Solicitar Información
+                    </a>
+                </div>
+            </div>
+            
+            <p class="text-center text-[9px] text-gray-400 uppercase tracking-widest mt-12 italic">
+                * La inversión en pauta publicitaria se maneja de forma externa directamente con las plataformas de anuncios.
+            </p>
+        </div>
+    </section>
+
+    <!-- Servicios Individuales Section -->
+    <section id="servicios" class="py-32 bg-white border-t border-b border-gray-100/70">
+        <div class="max-w-6xl mx-auto px-6">
+            <div class="mb-20 text-center">
+                <p class="text-[9px] font-bold text-gray-400 tracking-[0.4em] uppercase mb-3">SOLUCIONES BAJO DEMANDA</p>
+                <h3 class="text-3xl font-light tracking-tight text-gray-950">Servicios Individuales</h3>
+                <p class="text-xs text-gray-500 mt-2">Requerimientos específicos diseñados con precisión y metodología clara.</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <!-- Servicio 1 -->
+                <a href="https://wa.me/573174395995?text=Hola,%20deseo%20recibir%20información%20sobre%20la%20Auditoría%20de%20Redes" target="_blank" 
+                   class="p-6 bg-[#fbfbfb] border border-gray-100 flex justify-between items-center hover:border-brandRed hover:bg-white hover:shadow-lg hover:shadow-brandRed/5 transition-all duration-300 group">
+                    <div>
+                        <span class="text-[8px] uppercase tracking-wider text-gray-400 block mb-1 group-hover:text-brandRed transition">Estrategia</span>
+                        <h5 class="text-xs font-semibold text-gray-900">Auditoría de Redes</h5>
+                    </div>
+                    <span class="text-xs font-light text-gray-500 bg-white border border-gray-100 px-2.5 py-1 group-hover:border-brandRed/20 group-hover:text-brandRed transition">$150k</span>
+                </a>
+                
+                <!-- Servicio 2 -->
+                <a href="https://wa.me/573174395995?text=Hola,%20deseo%20recibir%20información%20sobre%20Meta%20Ads%20Solo" target="_blank" 
+                   class="p-6 bg-[#fbfbfb] border border-gray-100 flex justify-between items-center hover:border-brandRed hover:bg-white hover:shadow-lg hover:shadow-brandRed/5 transition-all duration-300 group">
+                    <div>
+                        <span class="text-[8px] uppercase tracking-wider text-gray-400 block mb-1 group-hover:text-brandRed transition">Publicidad</span>
+                        <h5 class="text-xs font-semibold text-gray-900">Meta Ads Solo</h5>
+                    </div>
+                    <span class="text-xs font-light text-gray-500 bg-white border border-gray-100 px-2.5 py-1 group-hover:border-brandRed/20 group-hover:text-brandRed transition">$450k</span>
+                </a>
+
+                <!-- Servicio 3 -->
+                <a href="https://wa.me/573174395995?text=Hola,%20deseo%20recibir%20información%20sobre%20TikTok%20Ads%20Solo" target="_blank" 
+                   class="p-6 bg-[#fbfbfb] border border-gray-100 flex justify-between items-center hover:border-brandRed hover:bg-white hover:shadow-lg hover:shadow-brandRed/5 transition-all duration-300 group">
+                    <div>
+                        <span class="text-[8px] uppercase tracking-wider text-gray-400 block mb-1 group-hover:text-brandRed transition">Publicidad</span>
+                        <h5 class="text-xs font-semibold text-gray-900">TikTok Ads Solo</h5>
+                    </div>
+                    <span class="text-xs font-light text-gray-500 bg-white border border-gray-100 px-2.5 py-1 group-hover:border-brandRed/20 group-hover:text-brandRed transition">$300k</span>
+                </a>
+
+                <!-- Servicio 4 -->
+                <a href="https://wa.me/573174395995?text=Hola,%20deseo%20recibir%20información%20sobre%20Branding%20Básico" target="_blank" 
+                   class="p-6 bg-[#fbfbfb] border border-gray-100 flex justify-between items-center hover:border-brandRed hover:bg-white hover:shadow-lg hover:shadow-brandRed/5 transition-all duration-300 group">
+                    <div>
+                        <span class="text-[8px] uppercase tracking-wider text-gray-400 block mb-1 group-hover:text-brandRed transition">Diseño</span>
+                        <h5 class="text-xs font-semibold text-gray-900">Branding Básico</h5>
+                    </div>
+                    <span class="text-xs font-light text-gray-500 bg-white border border-gray-100 px-2.5 py-1 group-hover:border-brandRed/20 group-hover:text-brandRed transition">$550k</span>
+                </a>
+
+                <!-- Servicio 5 -->
+                <a href="https://wa.me/573174395995?text=Hola,%20deseo%20recibir%20información%20sobre%20el%20Manual%20de%20Marca" target="_blank" 
+                   class="p-6 bg-[#fbfbfb] border border-gray-100 flex justify-between items-center hover:border-brandRed hover:bg-white hover:shadow-lg hover:shadow-brandRed/5 transition-all duration-300 group">
+                    <div>
+                        <span class="text-[8px] uppercase tracking-wider text-gray-400 block mb-1 group-hover:text-brandRed transition">Diseño</span>
+                        <h5 class="text-xs font-semibold text-gray-900">Manual de Marca</h5>
+                    </div>
+                    <span class="text-xs font-light text-gray-500 bg-white border border-gray-100 px-2.5 py-1 group-hover:border-brandRed/20 group-hover:text-brandRed transition">$500k</span>
+                </a>
+
+                <!-- Servicio 6 -->
+                <a href="https://wa.me/573174395995?text=Hola,%20deseo%20recibir%20información%20sobre%20el%20Logo%20Profesional" target="_blank" 
+                   class="p-6 bg-[#fbfbfb] border border-gray-100 flex justify-between items-center hover:border-brandRed hover:bg-white hover:shadow-lg hover:shadow-brandRed/5 transition-all duration-300 group">
+                    <div>
+                        <span class="text-[8px] uppercase tracking-wider text-gray-400 block mb-1 group-hover:text-brandRed transition">Diseño</span>
+                        <h5 class="text-xs font-semibold text-gray-900">Logo Profesional</h5>
+                    </div>
+                    <span class="text-xs font-light text-gray-500 bg-white border border-gray-100 px-2.5 py-1 group-hover:border-brandRed/20 group-hover:text-brandRed transition">$800k</span>
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Packs de Lanzamiento Section -->
+    <section id="panes" class="py-32 bg-[#fafafb]">
+        <div class="max-w-6xl mx-auto px-6">
+            <div class="mb-20 text-center">
+                <p class="text-[9px] font-bold text-gray-400 tracking-[0.4em] uppercase mb-3">PRODUCTOS ESPECÍFICOS</p>
+                <h3 class="text-3xl font-light tracking-tight text-gray-950">Packs de Lanzamiento</h3>
+                <p class="text-xs text-gray-500 mt-2">Paquetes cerrados para proyectar de forma directa y ágil tu identidad corporativa.</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                <!-- Pack 1 -->
+                <div class="p-8 border border-gray-100 bg-white hover:shadow-xl hover:shadow-brandRed/5 transition-all duration-300 flex flex-col justify-between">
+                    <div>
+                        <span class="text-[8px] font-bold text-brandRed uppercase tracking-widest block mb-2">DISEÑO EDITORIAL PREMIUM</span>
+                        <h4 class="text-base font-medium text-gray-950 mb-4">Pack de Contenido Básico</h4>
+                        <p class="text-xs text-gray-500 font-light mb-6 leading-relaxed">
+                            Diseño altamente estructurado enfocado puramente en la armonía y la proyección de la esencia real de tu feed comercial.
+                        </p>
+                    </div>
+                    <div class="flex justify-between items-center pt-5 border-t border-gray-100">
+                        <span class="text-sm font-semibold text-gray-950">$350k</span>
+                        <a href="https://wa.me/573174395995?text=Hola,%20deseo%20recibir%20información%20sobre%20el%20Pack%20de%20Contenido%20Básico" target="_blank" 
+                           class="text-[10px] uppercase tracking-wider font-bold text-gray-950 border-b-2 border-brandRed pb-0.5 hover:text-brandRed transition">
+                            Consultar
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Pack 2 -->
+                <div class="p-8 border border-gray-100 bg-white hover:shadow-xl hover:shadow-brandRed/5 transition-all duration-300 flex flex-col justify-between">
+                    <div>
+                        <span class="text-[8px] font-bold text-brandRed uppercase tracking-widest block mb-2">VIDEO DE ALTO IMPACTO</span>
+                        <h4 class="text-base font-medium text-gray-950 mb-4">Pack de Reels Corporativos</h4>
+                        <p class="text-xs text-gray-500 font-light mb-6 leading-relaxed">
+                            Guiones de alta retención que explican la esencia de tu negocio, edición profesional y curaduría de audio estética.
+                        </p>
+                    </div>
+                    <div class="flex justify-between items-center pt-5 border-t border-gray-100">
+                        <span class="text-sm font-semibold text-gray-950">$400k</span>
+                        <a href="https://wa.me/573174395995?text=Hola,%20deseo%20recibir%20información%20sobre%20el%20Pack%20de%20Reels%20Corporativos" target="_blank" 
+                           class="text-[10px] uppercase tracking-wider font-bold text-gray-950 border-b-2 border-brandRed pb-0.5 hover:text-brandRed transition">
+                            Consultar
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Pack 3 -->
+                <div class="p-8 border border-gray-100 bg-white hover:shadow-xl hover:shadow-brandRed/5 transition-all duration-300 flex flex-col justify-between">
+                    <div>
+                        <span class="text-[8px] font-bold text-brandRed uppercase tracking-widest block mb-2">CONVERSIÓN DIRECTA</span>
+                        <h4 class="text-base font-medium text-gray-950 mb-4">Pack Estrategia de Ventas</h4>
+                        <p class="text-xs text-gray-500 font-light mb-6 leading-relaxed">
+                            Estructuración de embudos de mensajes optimizados para convertir leads en base a los puntos fuertes de tu servicio.
+                        </p>
+                    </div>
+                    <div class="flex justify-between items-center pt-5 border-t border-gray-100">
+                        <span class="text-sm font-semibold text-gray-950">$450k</span>
+                        <a href="https://wa.me/573174395995?text=Hola,%20deseo%20recibir%20información%20sobre%20el%20Pack%20Estrategia%20de%20Ventas" target="_blank" 
+                           class="text-[10px] uppercase tracking-wider font-bold text-gray-950 border-b-2 border-brandRed pb-0.5 hover:text-brandRed transition">
+                            Consultar
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Blog Section -->
+    <section id="blog" class="py-32 bg-white border-t border-b border-gray-100/70">
+        <div class="max-w-6xl mx-auto px-6">
+            <div class="mb-20 text-center">
+                <p class="text-[9px] font-bold text-gray-400 tracking-[0.4em] uppercase mb-3">PUBLICACIONES</p>
+                <h3 class="text-3xl font-light tracking-tight text-gray-950">El Blog Editorial</h3>
+                <p class="text-xs text-gray-500 mt-2">Nuestra perspectiva sobre la comunicación corporativa, la coherencia de marca y las ventas.</p>
+            </div>
+
+            <div class="grid md:grid-cols-2 gap-12 max-w-4xl mx-auto">
+                <!-- Artículo 1 -->
+                <div class="group border-b border-gray-100 pb-8 hover:border-brandRed transition-all duration-300">
+                    <p class="text-[9px] text-brandRed uppercase tracking-wider mb-2">Estrategia &bull; 2026</p>
+                    <h4 class="text-xl font-normal text-gray-950 group-hover:text-brandRed transition duration-300 mb-3">
+                        Estrategias de pauta publicitaria que protegen tu inversión
+                    </h4>
+                    <p class="text-xs text-gray-500 font-light leading-relaxed mb-6">
+                        Cómo configurar campañas optimizadas en Meta sin caer en los errores comunes que diluyen el presupuesto de tu empresa.
+                    </p>
+                    <button onclick="openArticle('art1')" class="text-[10px] font-bold text-gray-900 border-b-2 border-brandRed pb-0.5 uppercase tracking-wider hover:text-brandRed hover:border-brandRed transition flex items-center gap-1">
+                        Leer artículo <i class="fa-solid fa-arrow-right-long text-[8px]"></i>
+                    </button>
+                </div>
+
+                <!-- Artículo 2 -->
+                <div class="group border-b border-gray-100 pb-8 hover:border-brandRed transition-all duration-300">
+                    <p class="text-[9px] text-brandRed uppercase tracking-wider mb-2">Estética &bull; 2026</p>
+                    <h4 class="text-xl font-normal text-gray-950 group-hover:text-brandRed transition duration-300 mb-3">
+                        El impacto de la estética visual en la retención de usuarios
+                    </h4>
+                    <p class="text-xs text-gray-500 font-light leading-relaxed mb-6">
+                        Análisis de cómo un feed que realmente refleja la esencia de tu empresa mejora el posicionamiento y la confianza de marca.
+                    </p>
+                    <button onclick="openArticle('art2')" class="text-[10px] font-bold text-gray-900 border-b-2 border-brandRed pb-0.5 uppercase tracking-wider hover:text-brandRed hover:border-brandRed transition flex items-center gap-1">
+                        Leer artículo <i class="fa-solid fa-arrow-right-long text-[8px]"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer / Sección de Cierre con soporte de logo -->
+    <footer id="contacto" class="py-32 bg-[#fafafb] text-center border-t border-gray-100">
+        <div class="max-w-4xl mx-auto px-6">
+            
+            <!-- Logo claro enmarcado en el footer -->
+            <div class="flex justify-center mb-8">
+                <div class="bg-white py-2.5 px-6 inline-block shadow-sm border border-gray-200/50 rounded transition-transform hover:scale-105 duration-300">
+                    <img src="image_4a7fc2.jpg" alt="KAIRO" class="kairo-logo h-14 w-auto object-contain">
+                </div>
+            </div>
+            
+            <h2 class="text-3xl sm:text-5xl font-light tracking-tight text-gray-950 mb-8">
+                ¿Revelamos el verdadero potencial de tu marca?
+            </h2>
+            <p class="text-gray-500 font-light text-sm max-w-md mx-auto mb-12 leading-relaxed">
+                Permítenos diseñar una estrategia a la medida que rescate tu esencia para convertirla en el mayor activo comercial de tu empresa.
+            </p>
+            
+            <a href="https://wa.me/573174395995?text=Hola,%20deseo%20agendar%20una%20reunión%20estratégica%20para%20revelar%20la%20esencia%20de%20mi%20marca" target="_blank" 
+               class="inline-block px-10 py-5 bg-brandRed text-white text-[10px] font-bold tracking-widest uppercase hover:bg-brandRedHover transition-all duration-300 shadow-xl shadow-brandRed/10">
+                Iniciar conversación por WhatsApp
+            </a>
+            
+            <div class="mt-32 pt-8 border-t border-gray-200/60 flex flex-col sm:flex-row justify-between items-center gap-4 text-[9px] font-semibold text-gray-400 tracking-widest uppercase">
+                <span>&copy; 2026 KAIRO Marketing Digital</span>
+                <span>Términos: Contrato mínimo de 2 meses con pago anticipado</span>
+            </div>
+        </div>
+    </footer>
+
+    <!-- BLOG MODALS -->
+    <div id="art1" class="blog-modal px-6 py-24 bg-white">
+        <div class="max-w-2xl mx-auto relative">
+            <button onclick="closeArticle('art1')" class="text-[10px] uppercase tracking-widest font-bold text-gray-400 hover:text-brandRed mb-12 flex items-center gap-2 transition">
+                <i class="fa-solid fa-arrow-left"></i> Volver al sitio
+            </button>
+            <p class="text-[9px] text-brandRed uppercase tracking-[0.2em] mb-4">Estrategia &bull; Publicidad Eficiente</p>
+            <h2 class="text-3xl md:text-5xl font-light text-gray-950 mb-8 leading-tight">Estrategias de pauta publicitaria que protegen tu inversión</h2>
+            
+            <div class="my-8 overflow-hidden rounded-sm">
+                <img src="https://images.unsplash.com/photo-1460925895917-afdab827c52f?auto=format&fit=crop&q=80&w=1200" alt="Strategy Board" class="w-full h-80 object-cover filter grayscale hover:grayscale-0 transition duration-500">
+            </div>
+
+            <div class="text-gray-750 font-light text-sm md:text-base space-y-6 leading-relaxed">
+                <p class="first-letter:text-5xl first-letter:font-bold first-letter:text-brandRed first-letter:mr-3 first-letter:float-left">El error más común de las marcas en crecimiento es presionar el botón "Promocionar publicación". Este botón actúa como un canal simplificado que no permite segmentar de forma precisa ni optimizar objetivos reales de conversión.</p>
+                <p>Para proteger el presupuesto, es crucial configurar campañas desde el Administrador de Anuncios de Meta (Meta Ads Manager), definiendo objetivos de conversión de mensajes claros, segmentaciones demográficas basadas en intereses validados y exclusiones de audiencias que ya interactuaron con el negocio, evitando así gastos innecesarios de pauta publicitaria.</p>
+                <p>Monitorear el costo por resultado de forma constante y rotar los anuncios visuales cada 15 días ayuda a que no se fatigue al usuario, manteniendo un flujo constante de clientes potenciales.</p>
+            </div>
+        </div>
+    </div>
+
+    <div id="art2" class="blog-modal px-6 py-24 bg-white">
+        <div class="max-w-2xl mx-auto relative">
+            <button onclick="closeArticle('art2')" class="text-[10px] uppercase tracking-widest font-bold text-gray-400 hover:text-brandRed mb-12 flex items-center gap-2 transition">
+                <i class="fa-solid fa-arrow-left"></i> Volver al sitio
+            </button>
+            <p class="text-[9px] text-brandRed uppercase tracking-[0.2em] mb-4">Estética Visual &bull; Branding de Esencia</p>
+            <h2 class="text-3xl md:text-5xl font-light text-gray-950 mb-8 leading-tight">El impacto de la estética visual en la retención de usuarios</h2>
+            
+            <div class="my-8 overflow-hidden rounded-sm">
+                <img src="https://images.unsplash.com/photo-1542744094-3a31f103e35f?auto=format&fit=crop&q=80&w=1200" alt="Elegant Desk Aesthetic" class="w-full h-80 object-cover filter grayscale hover:grayscale-0 transition duration-500">
+            </div>
+
+            <div class="text-gray-750 font-light text-sm md:text-base space-y-6 leading-relaxed">
+                <p class="first-letter:text-5xl first-letter:font-bold first-letter:text-brandRed first-letter:mr-3 first-letter:float-left">En el entorno sobresaturado de las redes sociales, los primeros 3 segundos determinan si un usuario potencial se queda en tu perfil o continúa haciendo scroll. Un perfil genérico, sin alma, comunica falta de estructura interna.</p>
+                <p>La consistencia visual (el uso de paletas cromáticas seleccionadas, márgenes amplios y tipografías uniformes) genera un efecto psicológico inmediato de credibilidad y alto valor corporativo. El contenido refinado, cuando está alineado de manera fidedigna con la esencia de tu empresa, retiene al usuario por más tiempo, convirtiendo simples clics en clientes de alta fidelidad.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Notification Toast System -->
+    <div id="toast" class="fixed bottom-6 right-6 z-50 transform translate-y-12 opacity-0 bg-gray-950 text-white text-[10px] font-bold tracking-widest uppercase px-6 py-4 shadow-xl transition-all duration-300 flex items-center gap-3 border-l-4 border-brandRed">
+        <i class="fa-solid fa-paper-plane text-brandRed animate-bounce"></i>
+        <span id="toast-msg">Abriendo WhatsApp...</span>
+    </div>
+
+    <script>
+        // Sistema de Fallback de Logotipos en caso de errores de carga del iframe (CORS / Sandboxing)
+        document.querySelectorAll('.kairo-logo').forEach(img => {
+            img.addEventListener('error', function() {
+                console.log('Carga física de logo bloqueada por el navegador. Aplicando fallback tipográfico de lujo...');
+                const isFooter = this.classList.contains('h-14');
+                const fallbackContainer = document.createElement('div');
+                fallbackContainer.className = "flex flex-col items-center justify-center text-center";
+                
+                // Genera dinámicamente un logotipo tipográfico premium estilizado con Tailwind
+                fallbackContainer.innerHTML = `
+                    <span class="${isFooter ? 'text-3xl' : 'text-xl'} font-extrabold text-[#8A0000] tracking-[0.15em] font-sans flex items-center gap-1 select-none">
+                        KAIRÓ<span class="inline-block w-2 h-2 rounded-full bg-[#8A0000] animate-pulse"></span>
+                    </span>
+                    <span class="${isFooter ? 'text-[9px]' : 'text-[7px]'} text-gray-400 font-bold tracking-[0.3em] uppercase -mt-1 select-none">
+                        AGENCIA DE MARKETING
+                    </span>
+                `;
+                
+                // Reemplaza de forma segura la etiqueta img rota por el diseño limpio
+                this.parentNode.replaceChild(fallbackContainer, this);
+            });
+            
+            // Forzar disparo en caso de que la imagen haya fallado antes de que el script cargue
+            if (img.complete && img.naturalWidth === 0) {
+                img.dispatchEvent(new Event('error'));
+            }
+        });
+
+        // Lógica de navegación del menú móvil
+        const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+        const mobileMenu = document.getElementById('mobile-menu');
+
+        mobileMenuBtn.addEventListener('click', () => {
+            mobileMenu.classList.toggle('hidden');
+        });
+
+        document.querySelectorAll('#mobile-menu a').forEach(link => {
+            link.addEventListener('click', () => {
+                mobileMenu.classList.add('hidden');
+            });
+        });
+
+        // Controladores de Modales para el Blog
+        function openArticle(id) {
+            const modal = document.getElementById(id);
+            modal.style.display = 'block';
+            setTimeout(() => {
+                modal.classList.add('active');
+            }, 10);
+            document.body.style.overflow = 'hidden';
+        }
+        
+        function closeArticle(id) {
+            const modal = document.getElementById(id);
+            modal.classList.remove('active');
+            setTimeout(() => {
+                modal.style.display = 'none';
+            }, 400);
+            document.body.style.overflow = 'auto';
+        }
+
+        // Sistema de Feedback Toast al dar clic en enlaces de WhatsApp
+        document.querySelectorAll('a[href^="https://wa.me"]').forEach(link => {
+            link.addEventListener('click', () => {
+                const toast = document.getElementById('toast');
+                const toastMsg = document.getElementById('toast-msg');
+                
+                toastMsg.innerText = "Abriendo WhatsApp...";
+                toast.classList.remove('translate-y-12', 'opacity-0');
+                
+                setTimeout(() => {
+                    toast.classList.add('translate-y-12', 'opacity-0');
+                }, 3500);
+            });
+        });
+
+        // Suave deslizamiento de enlaces internos (smooth scroll)
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                const targetId = this.getAttribute('href');
+                if (targetId && targetId.startsWith('#') && targetId !== '#') {
+                    e.preventDefault();
+                    const element = document.querySelector(targetId);
+                    if (element) {
+                        element.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                    }
+                }
+            });
+        });
+    </script>
+</body>
+</html>
